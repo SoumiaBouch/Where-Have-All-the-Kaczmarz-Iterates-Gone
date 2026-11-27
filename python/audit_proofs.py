@@ -9,8 +9,9 @@ Expectations are computed EXACTLY (moment recursions, closed forms, linear solve
 not by Monte Carlo, except where a statement is itself about sample paths
 (Remark not-pathwise) or about Monte Carlo error (figure diagnostics).
 
-Run:  python audit_proofs.py            -> prints a table and writes audit_report.md
+Run:  python audit_proofs.py            -> prints a table and writes audit_report.md in this folder
 """
+import os
 import numpy as np
 from rk_core import (System, moments_exact, mean_landweber, mean_exact_spectral,
                      stationary_second_moment, rk_monte_carlo, random_system)
@@ -412,11 +413,12 @@ finding("Text after Proposition 2.3 (Figure 3 explanation)", "exact: sum_j sigma
         "; ".join(rows))
 
 # ---------------------------------------------------------------- write report
-with open("audit_report.md", "w") as f:
+REPORT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "audit_report.md")
+with open(REPORT, "w") as f:
     f.write("# Numerical audit of the proofs\n\n")
     f.write("Exact expectations (moment recursions / closed forms / linear solves) unless stated.\n\n")
     f.write("| Result | Statement checked | Status | Evidence |\n|---|---|---|---|\n")
     for it, st, ok, d in RESULTS:
         f.write(f"| {it} | {st} | {ok} | {d} |\n")
 n_fail = sum(r[2] == "FAIL" for r in RESULTS)
-print(f"\n{len(RESULTS)} checks, {n_fail} failures. Report written to audit_report.md")
+print(f"\n{len(RESULTS)} checks, {n_fail} failures. Report written to {REPORT}")
